@@ -82,6 +82,7 @@ object WpcMod : ModInitializer {
 					.then(HudEditorCommand.getCommand())
 					.then(GFSCommand.getCommand())
 					.then(SimulateCommand.getCommand())
+					.then(ButtonsCommand.getCommand())
 			)
 
 			dispatcher.register(ClientCommands.literal("itistimetofuckingupdate").executes {
