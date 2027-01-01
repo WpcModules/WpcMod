@@ -49,7 +49,7 @@ class HudEditor : Screen {
 
 	override fun extractBackground(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, deltaTicks: Float) {}
 
-	fun getHoveredElement(mouseX: Double, mouseY: Double): SimpleHudElement? {
+	private fun getHoveredElement(mouseX: Double, mouseY: Double): SimpleHudElement? {
 		return elements.find {
 			mouseX in it.getAbsoluteX()..it.getAbsoluteX() + it.getEffectiveWidth() &&
 					mouseY in it.getAbsoluteY()..it.getAbsoluteY() + it.getEffectiveHeight()
@@ -87,7 +87,7 @@ class HudEditor : Screen {
 		return true
 	}
 
-	fun getOppositeCorner(mouseX: Double, mouseY: Double, x: Float, y: Float, width: Int, height: Int): Point {
+	private fun getOppositeCorner(mouseX: Double, mouseY: Double, x: Float, y: Float, width: Int, height: Int): Point {
 		return Point(
 			(if (abs(mouseX - x) > abs(x + width - mouseX)) x else x + width).toInt(),
 			(if (abs(mouseY - y) > abs(y + height - mouseY)) y else y + height).toInt()
@@ -125,7 +125,7 @@ class HudEditor : Screen {
 		super.mouseMoved(mouseX, mouseY)
 	}
 
-	fun translate(pos: Point, element: SimpleHudElement): Pair<Float, Float> {
+	private fun translate(pos: Point, element: SimpleHudElement): Pair<Float, Float> {
 		return (pos.x + element.getEffectiveWidth() * if (pos.x > element.getAbsoluteX() + element.getEffectiveWidth() / 2) -1f else 0f) to
 				(pos.y + element.getEffectiveHeight() * if (pos.y > element.getAbsoluteY() + element.getEffectiveHeight() / 2) -1f else 0f)
 	}

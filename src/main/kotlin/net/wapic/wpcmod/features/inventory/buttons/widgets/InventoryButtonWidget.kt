@@ -14,6 +14,7 @@ import net.minecraft.util.ARGB
 import net.minecraft.world.item.Item
 import net.minecraft.world.item.Items
 import net.wapic.wpcmod.features.inventory.buttons.InventoryButtonsEditor
+import net.wapic.wpcmod.features.inventory.buttons.InventoryButtonsManager
 import net.wapic.wpcmod.mixin.accessors.AbstractContainerScreenAccessor
 import net.wapic.wpcmod.util.MC
 import net.wapic.wpcmod.util.Utils
@@ -51,6 +52,11 @@ class InventoryButtonWidget : Button {
 		)
 		graphics.item(this.item.defaultInstance, pos.x, pos.y)
 
+	}
+
+	fun delete() {
+		InventoryButtonsManager.buttons.remove(this)
+		(MC.screen as? InventoryButtonsEditor)?.refreshWidgets()
 	}
 
 	override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double): Boolean {
