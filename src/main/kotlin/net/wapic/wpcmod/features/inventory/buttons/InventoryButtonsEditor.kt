@@ -8,21 +8,23 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
-import net.minecraft.resources.Identifier
 import net.wapic.wpcmod.features.inventory.buttons.widgets.EditInventoryButtonWidget
 import net.wapic.wpcmod.features.inventory.buttons.widgets.InventoryButtonWidget
-import net.wapic.wpcmod.util.MC
 import java.util.*
 
 class InventoryButtonsEditor : Screen(Component.literal("Inventory Buttons Editor")) {
 
-	val imageWidth = 176
-	val imageHeight = 166
+	val imageWidth = InventoryButtonWidget.REFERENCE_IMAGE_WIDTH
+	val imageHeight = InventoryButtonWidget.REFERENCE_IMAGE_HEIGHT
 	var leftPos = 0
 	var topPos = 0
 
 	override fun init() {
-		InventoryButtonsManager.buttons.forEach {
+		leftPos = (width - imageWidth) / 2
+		topPos = (height - imageHeight) / 2
+
+		InventoryButtonsManager.inventoryButtons.forEach {
+			it.setPositionForImage(leftPos, topPos, imageWidth, imageHeight)
 			this.addRenderableWidget(it)
 			if (it.isEditing) {
 				val editBox = EditInventoryButtonWidget(it)
@@ -30,8 +32,6 @@ class InventoryButtonsEditor : Screen(Component.literal("Inventory Buttons Edito
 				editBox.children().forEach(::addRenderableWidget)
 			}
 		}
-		leftPos = MC.screen?.width?.div(2)?.minus(imageWidth / 2) ?: 0
-		topPos = MC.screen?.height?.div(2)?.minus(imageHeight / 2) ?: 0
 	}
 
 	override fun mouseClicked(event: MouseButtonEvent, doubleClick: Boolean): Boolean {
@@ -42,8 +42,11 @@ class InventoryButtonsEditor : Screen(Component.literal("Inventory Buttons Edito
 					if (child.get() !is InventoryButtonWidget) return super.mouseClicked(event, doubleClick)
 					this.focused = child.get()
 					this.isDragging = true
+					return super.mouseClicked(event, doubleClick)
 				} else {
-					InventoryButtonsManager.buttons.add(InventoryButtonWidget("", Identifier.parse(""), event.x.toInt(), event.y.toInt()))
+					val button = InventoryButtonWidget("", "", event.x.toInt(), event.y.toInt())
+					button.captureRelativePosition(leftPos, topPos)
+					InventoryButtonsManager.inventoryButtons.add(button)
 					this.rebuildWidgets()
 				}
 				return true
@@ -78,11 +81,10 @@ class InventoryButtonsEditor : Screen(Component.literal("Inventory Buttons Edito
 	fun refreshWidgets() = this.rebuildWidgets()
 
 	override fun onClose() {
-		InventoryButtonsManager.buttons.forEach {
-			it.relativeX = it.x - leftPos
-			it.relativeY = it.y - topPos
+		InventoryButtonsManager.inventoryButtons.forEach {
 			it.isEditing = false
 		}
+		InventoryButtonsManager.saveButtons()
 		super.onClose()
 	}
 }

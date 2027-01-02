@@ -7,13 +7,10 @@ import net.minecraft.client.gui.components.EditBox
 import net.minecraft.client.gui.components.Tooltip
 import net.minecraft.client.gui.narration.NarratedElementType
 import net.minecraft.client.gui.narration.NarrationElementOutput
-import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.network.chat.Component
 import net.minecraft.resources.Identifier
 import net.minecraft.util.ARGB
-import net.minecraft.world.item.Items
 import net.wapic.wpcmod.util.MC
-import kotlin.jvm.optionals.getOrNull
 
 class EditInventoryButtonWidget : AbstractWidget {
 
@@ -33,12 +30,14 @@ class EditInventoryButtonWidget : AbstractWidget {
 		this.button = button
 		this.setPosition(button.x, button.y)
 
-		this.commandEditBox.value = button.message.string
-		this.commandEditBox.setResponder { button.message = Component.literal(it) }
+		this.commandEditBox.value = button.command
+		this.commandEditBox.setResponder {
+			button.command = it
+		}
 
-		this.iconEditBox.value = button.item.toString()
+		this.iconEditBox.value = button.icon
 		this.iconEditBox.setResponder {
-			button.item = BuiltInRegistries.ITEM.get(Identifier.parse(it)).getOrNull()?.value() ?: Items.PAINTING
+			button.tryUpdateItem(it)
 		}
 	}
 
