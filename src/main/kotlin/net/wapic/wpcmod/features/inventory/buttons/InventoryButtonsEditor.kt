@@ -8,7 +8,6 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
 import net.minecraft.client.input.MouseButtonEvent
 import net.minecraft.client.renderer.RenderPipelines
 import net.minecraft.network.chat.Component
-import net.wapic.wpcmod.features.inventory.buttons.widgets.EditInventoryButtonWidget
 import net.wapic.wpcmod.features.inventory.buttons.widgets.InventoryButtonWidget
 import java.util.*
 
@@ -25,12 +24,8 @@ class InventoryButtonsEditor : Screen(Component.literal("Inventory Buttons Edito
 
 		InventoryButtonsManager.inventoryButtons.forEach {
 			it.setPositionForImage(leftPos, topPos, imageWidth, imageHeight)
+			it.getEditWidget().visible = false
 			this.addRenderableWidget(it)
-			if (it.isEditing) {
-				val editBox = EditInventoryButtonWidget(it)
-				this.addRenderableWidget(editBox)
-				editBox.children().forEach(::addRenderableWidget)
-			}
 		}
 	}
 
@@ -56,8 +51,15 @@ class InventoryButtonsEditor : Screen(Component.literal("Inventory Buttons Edito
 				if (child.isPresent) {
 					if (child.get() !is InventoryButtonWidget) return super.mouseClicked(event, doubleClick)
 					val button = child.get() as? InventoryButtonWidget ?: return false
-					button.isEditing = !button.isEditing
-					this.rebuildWidgets()
+					if (!button.getEditWidget().visible) {
+						button.getEditWidget().visible = true
+						this.addRenderableWidget(button.getEditWidget())
+						button.getEditWidget().children().forEach(::addRenderableWidget)
+					} else {
+						button.getEditWidget().visible = false
+						button.getEditWidget().children().forEach(::removeWidget)
+						this.removeWidget(button.getEditWidget())
+					}
 					return true
 				}
 				return false
@@ -81,9 +83,6 @@ class InventoryButtonsEditor : Screen(Component.literal("Inventory Buttons Edito
 	fun refreshWidgets() = this.rebuildWidgets()
 
 	override fun onClose() {
-		InventoryButtonsManager.inventoryButtons.forEach {
-			it.isEditing = false
-		}
 		InventoryButtonsManager.saveButtons()
 		super.onClose()
 	}

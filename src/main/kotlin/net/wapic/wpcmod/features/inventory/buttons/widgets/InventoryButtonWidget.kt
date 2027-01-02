@@ -41,11 +41,12 @@ class InventoryButtonWidget : Button {
 	@Expose
 	var relativeY = 0
 
-	var isEditing = false
 	var item = Items.PAINTING
 
 	private var grabOffsetX = 0
 	private var grabOffsetY = 0
+
+	private val editBoxWidget by lazy { EditInventoryButtonWidget(this) }
 
 	constructor(command: String, icon: String, x: Int, y: Int) : super(
 		x, y,
@@ -93,6 +94,10 @@ class InventoryButtonWidget : Button {
 
 	fun delete() {
 		InventoryButtonsManager.deleteButton(this)
+	}
+
+	fun getEditWidget(): EditInventoryButtonWidget {
+		return editBoxWidget
 	}
 
 	override fun mouseDragged(event: MouseButtonEvent, dx: Double, dy: Double): Boolean {

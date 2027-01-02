@@ -16,11 +16,12 @@ class EditInventoryButtonWidget : AbstractWidget {
 
 	private val buttonHighlightedIdentifier = Identifier.withDefaultNamespace("widget/button_highlighted")
 	private val buttonIdentifier = Identifier.withDefaultNamespace("widget/button")
-	private var button: InventoryButtonWidget? = null
-	private val commandEditBox = EditBox(MC.font, 80, 14, Component.nullToEmpty(""))
-	private val iconEditBox = EditBox(MC.font, 80, 14, Component.nullToEmpty(""))
-	private val deleteButton = Button.builder(Component.nullToEmpty("X")) { button: Button -> this.button?.delete() }.size(12, 28)
-		.tooltip(Tooltip.create(Component.literal("Delete Inventory Button"))).build()
+
+	private var button: InventoryButtonWidget
+	private var commandEditBox: EditBox
+	private var iconEditBox: EditBox
+
+	private val deleteButton: Button
 
 	constructor(button: InventoryButtonWidget) : super(
 		button.x, button.y,
@@ -28,17 +29,22 @@ class EditInventoryButtonWidget : AbstractWidget {
 		Component.literal("Button Editor"),
 	) {
 		this.button = button
-		this.setPosition(button.x, button.y)
 
+		this.commandEditBox = EditBox(MC.font, 80, 14, Component.nullToEmpty(""))
 		this.commandEditBox.value = button.command
 		this.commandEditBox.setResponder {
 			button.command = it
 		}
 
+		this.iconEditBox = EditBox(MC.font, 80, 14, Component.nullToEmpty(""))
 		this.iconEditBox.value = button.icon
 		this.iconEditBox.setResponder {
 			button.tryUpdateItem(it)
 		}
+		this.deleteButton = Button.builder(Component.nullToEmpty("X")) { button: Button -> this.button.delete() }.size(12, 28)
+			.tooltip(Tooltip.create(Component.literal("Delete Inventory Button"))).build()
+
+		this.setPosition(button.x, button.y)
 	}
 
 	fun children(): List<AbstractWidget> {
@@ -46,7 +52,7 @@ class EditInventoryButtonWidget : AbstractWidget {
 	}
 
 	override fun extractWidgetRenderState(graphics: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
-		button?.let { this.setPosition(it.x, it.y) }
+		button.let { this.setPosition(it.x, it.y) }
 		graphics.fill(x, y, x + this.width, y + this.height, ARGB.white(100))
 	}
 
